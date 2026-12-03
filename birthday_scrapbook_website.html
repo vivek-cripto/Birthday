@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday — Digital Scrapbook</title>
+
+  <!-- Tailwind CSS (for utility layout & drawer controls) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Caveat, Playfair Display, Patrick Hand, Quicksand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & GLOBAL THEME
+       ===================================================================== */
+    :root {
+      --burgundy: #6e1e21;
+      --burgundy-light: #81262a;
+      --burgundy-dark: #4f1316;
+      --wine-accent: #9e2a2b;
+      --cream: #fdf6ec;
+      --cream-paper: #f6ecde;
+      --ink: #4a1518;
+      --gold: #d9a441;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      color: var(--cream);
+      font-family: 'Patrick Hand', cursive;
+      background-color: var(--burgundy);
+      background-image: radial-gradient(
+        circle at 50% 30%,
+        var(--burgundy-light) 0%,
+        var(--burgundy) 55%,
+        var(--burgundy-dark) 100%
+      );
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    /* Subtle warm grain overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.085;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Typography helpers */
+    .font-script { font-family: 'Caveat', cursive; }
+    .font-serif-display { font-family: 'Playfair Display', serif; }
+    .font-hand { font-family: 'Patrick Hand', cursive; }
+    .font-ui { font-family: 'Quicksand', sans-serif; }
+
+    /* =====================================================================
+       2. PAPER TEXTURES, WASHI TAPE & POLAROID FRAMES
+       ===================================================================== */
+    .paper-card {
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(rgba(110, 30, 33, 0.045) 1px, transparent 0),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.55) 0%, rgba(235, 222, 202, 0.4) 100%);
+      background-size: 16px 16px, 100% 100%;
+    }
+
+    /* Pink & red gingham washi tape */
+    .gingham-tape {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(90deg, rgba(196, 54, 66, 0.52) 50%, transparent 50%),
+        linear-gradient(rgba(196, 54, 66, 0.52) 50%, transparent 50%);
+      background-size: 10px 10px;
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.22);
+      opacity: 0.94;
+      clip-path: polygon(2% 0%, 98% 3%, 100% 97%, 0% 100%);
+    }
+
+    /* Red-and-cream candy stripe mat (used in Binder & Section 2 Envelope) */
+    .stripe-mat {
+      background: repeating-linear-gradient(
+        90deg,
+        #fdf6ec 0px,
+        #fdf6ec 7px,
+        #c85058 7px,
+        #c85058 14px
+      );
+    }
+
+    /* Classic white Polaroid frame */
+    .polaroid-frame {
+      background: #fffdf9;
+      padding: 12px 12px 38px 12px;
+      border-radius: 3px;
+      box-shadow:
+        0 14px 30px rgba(26, 4, 6, 0.46),
+        0 2px 6px rgba(0, 0, 0, 0.22);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      cursor: pointer;
+    }
+
+    .polaroid-frame:hover {
+      transform: scale(1.035) rotate(0deg) !important;
+      box-shadow: 0 20px 40px rgba(20, 3, 5, 0.58);
+      z-index: 25;
+    }
+
+    /* =====================================================================
+       3. HERO ENVELOPE & CAMERA FLASH ANIMATIONS
+       ===================================================================== */
+    .envelope-card {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-wrapper:hover .envelope-card {
+      transform: translateY(-12px) rotate(-2deg);
+    }
+
+    .envelope-opening .envelope-card {
+      transform: translateY(-68px) scale(1.06) rotate(0deg) !important;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% {
+        transform: scale(1);
+        text-shadow: 0 0 12px rgba(253, 246, 236, 0.35);
+      }
+      50% {
+        transform: scale(1.07);
+        text-shadow: 0 0 22px rgba(253, 246, 236, 0.8);
+      }
+    }
+
+    .pulse-prompt {
+      animation: gentlePulse 2.4s infinite ease-in-out;
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(4deg); }
+    }
+
+    .float-soft {
+      animation: floatSoft 3.4s infinite ease-in-out;
+    }
+
+    /* White screen flash triggered by the Canon G7X camera */
+    #camera-flash {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 120;
+      transition: opacity 0.45s ease-out;
+    }
+
+    #camera-flash.flash-active {
+      opacity: 0.94;
+      transition: opacity 0.05s ease-in;
+    }
+
+    /* Heart confetti burst on opening cover */
+    @keyframes confettiBurst {
+      0% {
+        transform: translate(0, 0) rotate(0deg) scale(0.6);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    .confetti-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 110;
+      animation: confettiBurst 1.15s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    }
+
+    /* =====================================================================
+       4. SECTION 1: OPEN 3-RING BINDER NOTEBOOK
+       ===================================================================== */
+    .binder-spread {
+      background: linear-gradient(
+        90deg,
+        #fdf6ec 0%,
+        #fdf6ec 45.5%,
+        #e5d8c4 49.2%,
+        #cbb9a0 50%,
+        #e5d8c4 50.8%,
+        #fdf6ec 54.5%,
+        #fdf6ec 100%
+      );
+      box-shadow:
+        0 22px 52px rgba(26, 4, 6, 0.56),
+        0 6px 0 #e9dcc9,
+        0 11px 0 #d6c5ae,
+        0 15px 28px rgba(0, 0, 0, 0.36);
+    }
+
+    @media (max-width: 767px) {
+      .binder-spread {
+        background: #fdf6ec;
+        box-shadow: 0 18px 42px rgba(26, 4, 6, 0.55), 0 6px 0 #e9dcc9;
+      }
+    }
+
+    .binder-ring {
+      width: 60px;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #f8fafc 0%, #a1a1aa 38%, #52525b 70%, #e4e4e7 100%);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.36), inset 0 1px 2px rgba(255, 255, 255, 0.85);
+      position: relative;
+    }
+
+    .binder-ring::before,
+    .binder-ring::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #471215;
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.72);
+      z-index: -1;
+    }
+
+    .binder-ring::before { left: -6px; }
+    .binder-ring::after { right: -6px; }
+
+    @keyframes flickerFlame {
+      0%, 100% { transform: scale(1) rotate(-1deg); opacity: 0.95; }
+      30% { transform: scale(1.08, 0.94) rotate(2deg); opacity: 1; }
+      60% { transform: scale(0.95, 1.07) rotate(-2deg); opacity: 0.9; }
+      85% { transform: scale(1.04, 0.97) rotate(1deg); opacity: 1; }
+    }
+
+    .candle-flame {
+      transform-origin: center bottom;
+      animation: flickerFlame 1.35s infinite ease-in-out;
+    }
+
+    /* =====================================================================
+       5. SECTION 4: 35MM KODAK FILM STRIP GALLERY
+       ===================================================================== */
+    .film-strip {
+      background: #141212;
+      box-shadow: 0 20px 44px rgba(18, 3, 4, 0.68);
+      border-top: 2px solid #2b2626;
+      border-bottom: 2px solid #2b2626;
+    }
+
+    .sprocket-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 10px;
+    }
+
+    .sprocket-hole {
+      width: 14px;
+      height: 18px;
+      border-radius: 3px;
+      background: #fdf6ec;
+      opacity: 0.88;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    .film-frame {
+      transition: transform 0.3s ease, filter 0.3s ease;
+      cursor: pointer;
+    }
+
+    .film-frame:hover {
+      transform: translateY(-6px) scale(1.04);
+      filter: brightness(1.1);
+      z-index: 15;
+    }
+
+    /* =====================================================================
+       6. SECTION 5: FINAL LAYERED POSTCARD STAGE (STRICT 5-LAYER STACK)
+       ===================================================================== */
+    .letter-stage {
+      position: relative;
+      width: 880px;
+      max-width: 96vw;
+      height: 480px;
+      margin: 110px auto 90px;
+    }
+
+    /* LAYER 1 (z-index: 1): Vintage scalloped postcard image behind everything */
+    .postcard-bg {
+      position: absolute;
+      left: 38%;                  /* Shifts card left behind the letter, beside the Polaroid */
+      top: 50%;
+      width: 420px;               /* After rotate(90deg), this becomes the card's visual HEIGHT */
+      height: auto !important;    /* Keeps the exact original aspect ratio — never compresses */
+      max-width: none;            /* Prevents CSS resets from squishing the rotated box */
+      transform: translate(-50%, -50%) rotate(90deg);
+      object-fit: contain;
+      z-index: 1;
+      pointer-events: none;
+    }
+    /*
+      UTILITY CLASS FOR VERTICAL / PORTRAIT POSTCARD FILES:
+      If your own postcard.png / postcard.jpg is taller than it is wide
+      (vertical orientation), add class="postcard-bg is-portrait" on #postcardImg
+      OR toggle "Rotate Postcard 90°" inside the Customize panel.
+    */
+    .postcard-bg.is-portrait,
+    .postcard-bg.rotate-vertical {
+      left: 38%;
+      top: 50%;
+      width: 395px;
+      height: 598px;
+      transform: translate(-50%, -50%) rotate(90deg);
+      object-fit: fill;
+    }
+
+    /* LAYER 2 (z-index: 2): Centered handwritten letter inside the postcard */
+    .letter-message {
+      position: absolute;
+      left: 11%;
+      top: 48%;
+      transform: translateY(-50%);
+      width: 45%;
+      z-index: 2;
+      color: #4a1518;
+      text-align: center;
+    }
+
+    /* LAYER 3 (z-index: 3): Tilted white Polaroid overlapping the right side */
+    .stage-polaroid {
+      position: absolute;
+      right: 2%;
+      top: 4%;
+      width: 270px;
+      transform: rotate(7deg);
+      z-index: 3;
+    }
+
+    /* LAYER 4 (z-index: 4): Cute hugging teddy bears on bottom-left corner */
+    .stage-bears {
+      position: absolute;
+      left: 1%;
+      bottom: 3%;
+      width: 132px;
+      z-index: 4;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 14px rgba(22, 4, 6, 0.4));
+    }
+
+    /* LAYER 5 (z-index: 5): Interactive cassette overlapping bottom edge of postcard & polaroid */
+    .stage-cassette {
+      position: absolute;
+      left: 44%;
+      bottom: 2%;
+      transform: rotate(-7deg);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Cassette spinning reels & floating notes */
+    @keyframes spinReel {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .cassette-playing .reel-spin {
+      animation: spinReel 2.1s linear infinite;
+    }
+
+    @keyframes floatNote {
+      0% { transform: translateY(0) translateX(0) scale(0.75); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(-76px) translateX(20px) scale(1.15); opacity: 0; }
+    }
+
+    .music-note-particle {
+      position: absolute;
+      pointer-events: none;
+      color: var(--cream);
+      font-size: 1.45rem;
+      animation: floatNote 2.2s ease-out forwards;
+      z-index: 30;
+    }
+
+    /* Responsive adaptation for tablets & mobile (< 820px) */
+    @media (max-width: 820px) {
+      .letter-stage {
+        width: 94vw;
+        max-width: 520px;
+        height: auto;
+        margin: 64px auto 80px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 38px;
+      }
+
+      /* Postcard anchors cleanly behind the top letter block */
+      .postcard-bg {
+        left: 50%;
+        top: 210px;
+        width: min(360px, 68vw);  /* Scales cleanly under 820px without overflowing */
+        height: auto !important;
+        max-width: none;
+        transform: translate(-50%, -50%) rotate(90deg);
+        object-fit: contain;
+      }
+
+      .postcard-bg.is-portrait,
+      .postcard-bg.rotate-vertical {
+        left: 50%;
+        top: 205px;
+        width: 410px;
+        height: min(94vw, 520px);
+        transform: translate(-50%, -50%) rotate(90deg);
+      }
+
+      .letter-message {
+        position: relative;
+        left: auto;
+        top: auto;
+        transform: none;
+        width: 82%;
+        min-height: 335px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+
+      .stage-bears {
+        position: absolute;
+        left: 2%;
+        top: 320px;
+        bottom: auto;
+        width: 104px;
+      }
+
+      .stage-polaroid {
+        position: relative;
+        right: auto;
+        top: auto;
+        width: 245px;
+        margin-top: -16px;
+        transform: rotate(4deg);
+      }
+
+      .stage-cassette {
+        position: relative;
+        left: auto;
+        bottom: auto;
+        margin-top: -22px;
+        transform: rotate(-5deg);
+      }
+    }
+
+    /* =====================================================================
+       7. SCROLL REVEAL & INLINE EDITING HELPERS
+       ===================================================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .edit-mode-active [data-editable] {
+      outline: 2px dashed rgba(217, 164, 65, 0.85);
+      outline-offset: 4px;
+      border-radius: 6px;
+      cursor: text;
+    }
+
+    .edit-mode-active .photo-slot::after {
+      content: 'Click to replace photo';
+      position: absolute;
+      inset: 0;
+      background: rgba(79, 19, 22, 0.68);
+      color: #fdf6ec;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .edit-mode-active .photo-slot:hover::after {
+      opacity: 1;
+    }
+
+    /* Hidden Gift Mode unlock hotspot in bottom-right corner */
+    #gift-unlock-hotspot {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      width: 64px;
+      height: 64px;
+      z-index: 60;
+      cursor: default;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 9px; }
+    ::-webkit-scrollbar-track { background: var(--burgundy-dark); }
+    ::-webkit-scrollbar-thumb { background: #9e2a2b; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #b83b3c; }
+  </style>
+</head>
+
+<body class="selection:bg-[#9e2a2b] selection:text-[#fdf6ec]">
+  <!-- Subtle Paper Grain Texture -->
+  <div class="grain-overlay"></div>
+
+  <!-- Camera Shutter Flash Overlay -->
+  <div id="camera-flash"></div>
+
+  <!-- Toast Notification Pill (Replaces native alert()) -->
+  <div
+    id="toast"
+    class="font-ui fixed top-5 left-1/2 -translate-x-1/2 z-[130] bg-[#fdf6ec] text-[#4a1518] px-5 py-2.5 rounded-full shadow-2xl border border-[#d9a441]/60 text-sm font-semibold pointer-events-none transition-all duration-300 opacity-0 -translate-y-2"
+  ></div>
+
+  <!-- Hidden Double-Click Hotspot to Exit Gift Mode -->
+  <div id="gift-unlock-hotspot" title=""></div>
+
+  <!-- =================================================================== -->
+  <!-- SECTION 0: HERO ENVELOPE                                            -->
+  <!-- =================================================================== -->
+  <section
+    id="heroCover"
+    class="min-h-screen w-full flex flex-col items-center justify-center relative px-4 py-10 overflow-hidden transition-opacity duration-700"
+  >
+    <!-- Soft warm ambient glow behind envelope -->
+    <div class="absolute w-[520px] h-[520px] rounded-full bg-[#9e2a2b]/25 blur-3xl pointer-events-none"></div>
+
+    <!-- Interactive Cover Cluster -->
+    <div class="relative w-full max-w-[560px] flex flex-col items-center justify-center select-none">
+      <!-- Tilted Cream Envelope + White Birthday Card -->
+      <div
+        id="envelopeTrigger"
+        class="envelope-wrapper relative w-[300px] sm:w-[380px] h-[240px] sm:h-[295px] cursor-pointer"
+        title="Click to open your birthday scrapbook"
+      >
+        <!-- Envelope Back & Open Flap -->
+        <svg viewBox="0 0 400 310" class="w-full h-full drop-shadow-[0_20px_34px_rgba(24,4,6,0.58)] overflow-visible">
+          <defs>
+            <linearGradient id="envCream" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f9f1e4" />
+              <stop offset="100%" stop-color="#e8dcc8" />
+            </linearGradient>
+            <linearGradient id="envInner" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#dfd0b8" />
+              <stop offset="100%" stop-color="#cbb89d" />
+            </linearGradient>
+            <!-- Shared Gingham Heart Pattern used across stickers -->
+            <pattern id="ginghamHeartPat" width="10" height="10" patternUnits="userSpaceOnUse">
+              <rect width="10" height="10" fill="#ffffff" />
+              <rect width="5" height="10" fill="#c93b44" opacity="0.58" />
+              <rect width="10" height="5" fill="#c93b44" opacity="0.58" />
+            </pattern>
+          </defs>
+
+          <g transform="rotate(-6 200 175)">
+            <path d="M 35 125 L 200 16 L 365 125 Z" fill="url(#envCream)" stroke="#dccbb1" stroke-width="1.5" />
+            <rect x="35" y="125" width="330" height="165" rx="6" fill="url(#envInner)" />
+          </g>
+        </svg>
+
+        <!-- Textured White Card Peeking Out -->
+        <div
+          class="envelope-card absolute top-[17%] left-[12%] w-[76%] h-[58%] paper-card rounded-sm shadow-lg border border-[#e5d8c3] flex flex-col items-center justify-center px-4 text-center transform -rotate-[5deg] z-10"
+        >
+          <p
+            id="coverTitleText"
+            data-editable="coverTitle"
+            class="font-script font-bold text-[#1f1214] text-4xl sm:text-5xl leading-tight tracking-wide"
+          >
+            Happy<br />Birthday
+          </p>
+        </div>
+
+        <!-- Front Envelope Pocket + Gingham Heart Sticker + Scattered Red Hearts -->
+        <svg viewBox="0 0 400 310" class="w-full h-full absolute inset-0 pointer-events-none z-20 overflow-visible">
+          <g transform="rotate(-6 200 175)">
+            <path d="M 35 125 L 200 220 L 35 290 Z" fill="#f5ebdc" stroke="#e2d3bc" stroke-width="1" />
+            <path d="M 365 125 L 200 220 L 365 290 Z" fill="#efe3cf" stroke="#e2d3bc" stroke-width="1" />
+            <path d="M 35 290 L 200 198 L 365 290 Z" fill="#faf2e6" stroke="#e2d3bc" stroke-width="1.2" />
+
+            <!-- Red/Pink Gingham Heart Sticker -->
+            <g transform="translate(278, 196) rotate(12)">
+              <path
+                d="M 18 6 C 18 0, 8 0, 8 7 C 8 14, 18 20, 18 23 C 18 20, 28 14, 28 7 C 28 0, 18 0, 18 6 Z"
+                fill="url(#ginghamHeartPat)"
+                stroke="#ffffff"
+                stroke-width="2.5"
+              />
+            </g>
+
+            <!-- Tiny Scattered Red Hearts -->
+            <g class="float-soft">
+              <path d="M 270 245 c 0-3 -5-3 -5 0 c 0 4 5 7 5 8 c 0-1 5-4 5-8 c 0-3 -5-3 -5 0 z" fill="#b82930" />
+              <path d="M 289 257 c 0-2.5 -4-2.5 -4 0 c 0 3 4 5.5 4 6.5 c 0-1 4-3.5 4-6.5 c 0-2.5 -4-2.5 -4 0 z" fill="#d94f56" />
+              <path d="M 262 266 c 0-2 -3.5-2 -3.5 0 c 0 2.5 3.5 4.5 3.5 5.5 c 0-1 3.5-3 3.5-5.5 c 0-2 -3.5-2 -3.5 0 z" fill="#9e2a2b" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Canon G7X-Style Compact Camera (Bottom-Left) with Red Ribbon Bow -->
+      <button
+        id="cameraBtn"
+        type="button"
+        aria-label="Trigger camera shutter flash"
+        title="Click for camera flash!"
+        class="absolute -bottom-3 sm:bottom-0 left-1 sm:left-4 z-30 w-[138px] sm:w-[178px] hover:scale-105 active:scale-95 transition-transform duration-200 focus:outline-none"
+      >
+        <svg viewBox="0 0 220 145" class="w-full h-auto drop-shadow-[0_12px_18px_rgba(20,3,5,0.58)]">
+          <!-- Cute Red Ribbon Bow on Top-Right of Camera -->
+          <g transform="translate(166, 10) rotate(12)">
+            <path d="M 14 14 C 2 4, 0 18, 12 18 C 4 24, 8 30, 14 20" fill="none" stroke="#e04752" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M 16 14 C 28 4, 30 18, 18 18 C 26 24, 22 30, 16 20" fill="none" stroke="#e04752" stroke-width="2.6" stroke-linecap="round" />
+            <circle cx="15" cy="16" r="3.2" fill="#b82930" />
+          </g>
+          <!-- Top Dials & Shutter -->
+          <rect x="34" y="20" width="22" height="10" rx="2" fill="#d4d4d8" stroke="#a1a1aa" />
+          <rect x="64" y="22" width="16" height="8" rx="2" fill="#e4e4e7" stroke="#a1a1aa" />
+          <rect x="148" y="18" width="28" height="12" rx="3" fill="#d4d4d8" stroke="#a1a1aa" />
+          <!-- White/Silver Body -->
+          <rect x="16" y="28" width="188" height="106" rx="14" fill="#f8f6f2" stroke="#d6d3cd" stroke-width="2" />
+          <path d="M 16 42 Q 16 28 30 28 L 190 28 Q 204 28 204 42 L 204 54 L 16 54 Z" fill="#e7e5e0" />
+          <rect x="20" y="54" width="32" height="76" rx="6" fill="#ece9e3" />
+          <!-- Brand Labels -->
+          <text x="32" y="46" font-family="Playfair Display, serif" font-weight="700" font-size="13" fill="#27272a">Canon</text>
+          <text x="166" y="46" font-family="Quicksand, sans-serif" font-weight="700" font-size="9" fill="#52525b">G7 X</text>
+          <!-- Flash Window -->
+          <rect x="68" y="37" width="14" height="10" rx="2" fill="#fffbeb" stroke="#a1a1aa" />
+          <!-- Metallic Lens Barrel -->
+          <circle cx="116" cy="84" r="44" fill="#d4d4d8" stroke="#a1a1aa" stroke-width="2" />
+          <circle cx="116" cy="84" r="38" fill="#f4f4f5" stroke="#b4b4bc" stroke-width="1.5" />
+          <circle cx="116" cy="84" r="31" fill="#27272a" />
+          <circle cx="116" cy="84" r="24" fill="#18181b" stroke="#52525b" stroke-width="1" />
+          <circle cx="116" cy="84" r="16" fill="#0f172a" />
+          <!-- Glass Reflections -->
+          <ellipse cx="109" cy="76" rx="6" ry="3.5" transform="rotate(-30 109 76)" fill="#60a5fa" opacity="0.45" />
+          <circle cx="123" cy="91" r="3" fill="#c084fc" opacity="0.35" />
+          <!-- Strap Lugs -->
+          <rect x="10" y="62" width="6" height="16" rx="2" fill="#a1a1aa" />
+          <rect x="204" y="62" width="6" height="16" rx="2" fill="#a1a1aa" />
+        </svg>
+      </button>
+
+      <!-- Red Roses Bouquet in Kraft Cream Paper + Burgundy Satin Bow (Right Side) -->
+      <div class="absolute -bottom-8 sm:-bottom-6 right-0 sm:right-2 z-30 w-[148px] sm:w-[194px] pointer-events-none">
+        <svg viewBox="0 0 220 260" class="w-full h-auto drop-shadow-[0_14px_22px_rgba(20,3,5,0.58)]">
+          <!-- Back Kraft Wrapping -->
+          <polygon points="45,88 110,18 175,88 128,195 92,195" fill="#7c1920" />
+          <polygon points="28,108 98,38 190,96 135,200 88,200" fill="#efe3cf" />
+          <polygon points="40,118 112,52 195,124 132,210 92,205" fill="#f7efe2" />
+
+          <!-- Eucalyptus Leaves -->
+          <g fill="#4d6b53">
+            <ellipse cx="75" cy="78" rx="14" ry="7" transform="rotate(-35 75 78)" />
+            <ellipse cx="148" cy="72" rx="15" ry="7" transform="rotate(30 148 72)" />
+            <ellipse cx="62" cy="108" rx="13" ry="6" transform="rotate(-15 62 108)" />
+            <ellipse cx="162" cy="106" rx="14" ry="6" transform="rotate(20 162 106)" />
+            <ellipse cx="112" cy="56" rx="12" ry="6" transform="rotate(-10 112 56)" />
+          </g>
+
+          <!-- Deep Red Roses -->
+          <g>
+            <circle cx="110" cy="82" r="20" fill="#88131b" />
+            <path d="M 98 82 Q 110 66 122 82 Q 110 96 98 82 Z" fill="#a81c26" />
+            <path d="M 103 82 Q 110 74 117 82 Q 110 89 103 82 Z" fill="#c92a35" />
+
+            <circle cx="84" cy="104" r="19" fill="#7d1118" />
+            <path d="M 73 104 Q 84 90 95 104 Q 84 116 73 104 Z" fill="#a31b24" />
+            <circle cx="84" cy="104" r="6" fill="#c92a35" />
+
+            <circle cx="136" cy="102" r="19" fill="#7d1118" />
+            <path d="M 125 102 Q 136 88 147 102 Q 136 114 125 102 Z" fill="#a31b24" />
+            <circle cx="136" cy="102" r="6" fill="#c92a35" />
+
+            <circle cx="110" cy="118" r="21" fill="#94151e" />
+            <path d="M 97 118 Q 110 103 123 118 Q 110 132 97 118 Z" fill="#b8232d" />
+            <circle cx="110" cy="118" r="6.5" fill="#d93843" />
+          </g>
+
+          <!-- Baby's Breath Sprigs -->
+          <g fill="#ffffff" opacity="0.92">
+            <circle cx="92" cy="68" r="2.5" /><circle cx="98" cy="63" r="2" /><circle cx="128" cy="66" r="2.5" />
+            <circle cx="152" cy="88" r="2.5" /><circle cx="68" cy="92" r="2.5" /><circle cx="124" cy="96" r="2" />
+            <circle cx="95" cy="126" r="2" /><circle cx="130" cy="126" r="2.5" /><circle cx="76" cy="124" r="2" />
+          </g>
+
+          <!-- Front Cone Wrap -->
+          <polygon points="48,128 112,158 174,126 128,238 94,238" fill="#f4ead9" stroke="#e2d3bc" stroke-width="1.2" />
+          <polygon points="62,134 112,164 102,238 92,238" fill="#eadbc5" />
+
+          <!-- Burgundy Satin Ribbon Bow -->
+          <g transform="translate(110, 178)">
+            <path d="M 0 0 C -36 -18, -42 18, -6 10 Z" fill="#8c151d" stroke="#690e14" stroke-width="1" />
+            <path d="M 0 0 C 36 -18, 42 18, 6 10 Z" fill="#8c151d" stroke="#690e14" stroke-width="1" />
+            <path d="M -4 8 L -22 52 L -10 48 L 0 12 Z" fill="#781017" />
+            <path d="M 4 8 L 24 54 L 12 49 L 0 12 Z" fill="#9c1c25" />
+            <circle cx="0" cy="4" r="7" fill="#a82029" />
+          </g>
+
+          <!-- Tiny "Just for you" Tag -->
+          <g transform="translate(148, 152) rotate(14)">
+            <rect x="0" y="0" width="40" height="29" rx="3" fill="#fdf6ec" stroke="#d8c8b0" stroke-width="1" />
+            <text x="20" y="13" text-anchor="middle" font-family="Caveat, cursive" font-size="10" fill="#5a181c">Just</text>
+            <text x="20" y="23" text-anchor="middle" font-family="Caveat, cursive" font-size="10" fill="#5a181c">for you</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Pulsing Cream "click me!" Prompt -->
+    <button
+      id="clickMeBtn"
+      type="button"
+      class="mt-14 sm:mt-16 font-script font-semibold text-3xl sm:text-4xl text-[#fdf6ec] tracking-wide pulse-prompt hover:text-[#f7d9a8] transition-colors cursor-pointer focus:outline-none"
+    >
+      click me!
+    </button>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- MAIN SCROLLABLE SCRAPBOOK CONTENT                                   -->
+  <!-- =================================================================== -->
+  <main id="scrapbookMain" class="hidden opacity-0 transition-opacity duration-700 pb-20">
+    <!-- Subtle Top-Left Back to Cover Button -->
+    <button
+      id="backToCoverBtn"
+      type="button"
+      class="ui-chrome font-ui fixed top-4 left-4 z-50 bg-[#4f1316]/85 hover:bg-[#4f1316] backdrop-blur-md text-[#fdf6ec] border border-[#fdf6ec]/25 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold shadow-lg transition-all flex items-center gap-1.5"
+    >
+      <span>←</span> Back to Cover
+    </button>
+
+    <!-- ================================================================= -->
+    <!-- SECTION 1: 3-RING NOTEBOOK                                        -->
+    <!-- ================================================================= -->
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-20 pb-16 reveal">
+      <div class="binder-spread relative rounded-xl p-6 sm:p-10 md:p-12 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 text-[#4a1518]">
+        <!-- Center 3 Metallic Silver Binder Rings (Desktop) -->
+        <div class="hidden md:flex flex-col justify-between items-center absolute top-14 bottom-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+          <div class="binder-ring"></div>
+          <div class="binder-ring"></div>
+          <div class="binder-ring"></div>
+        </div>
+
+        <!-- Left Page: Large Serif Age + Cupcake Candle + Birthday Note -->
+        <div class="flex flex-col justify-center items-center md:items-start text-center md:text-left px-2 sm:px-4">
+          <div class="flex items-end justify-center md:justify-start gap-4 mb-6">
+            <span
+              id="ageNumberDisplay"
+              data-editable="ageNumber"
+              class="font-serif-display font-extrabold text-7xl sm:text-8xl md:text-9xl text-[#6e1e21] leading-none tracking-tight select-none"
+            >22</span>
+
+            <!-- Detailed Frosted Cupcake with Flickering Candle -->
+            <svg viewBox="0 0 110 130" class="w-20 sm:w-24 h-auto mb-1 drop-shadow-sm">
+              <g class="candle-flame">
+                <path d="M 55 8 C 48 20, 48 28, 55 30 C 62 28, 62 20, 55 8 Z" fill="#f59e0b" />
+                <path d="M 55 15 C 51 22, 51 27, 55 28 C 59 27, 59 22, 55 15 Z" fill="#fef08a" />
+              </g>
+              <rect x="51" y="30" width="8" height="26" rx="2" fill="#f43f5e" />
+              <path d="M 51 36 L 59 33 M 51 44 L 59 41 M 51 52 L 59 49" stroke="#ffffff" stroke-width="2" />
+              <path d="M 24 78 C 20 62, 34 52, 55 52 C 76 52, 90 62, 86 78 C 88 84, 78 88, 55 88 C 32 88, 22 84, 24 78 Z" fill="#fde2e4" stroke="#e5b8be" stroke-width="1.5" />
+              <path d="M 32 66 C 36 56, 74 56, 78 66" fill="none" stroke="#f7c6cc" stroke-width="2.5" stroke-linecap="round" />
+              <circle cx="40" cy="70" r="2.2" fill="#d97706" />
+              <circle cx="64" cy="64" r="2.2" fill="#9e2a2b" />
+              <circle cx="72" cy="74" r="2.2" fill="#f59e0b" />
+              <circle cx="52" cy="75" r="2.2" fill="#be123c" />
+              <polygon points="28,84 82,84 74,122 36,122" fill="#8c1d24" />
+              <path d="M 38 84 L 42 122 M 50 84 L 52 122 M 62 84 L 60 122 M 72 84 L 68 122" stroke="#6b141a" stroke-width="2" />
+            </svg>
+          </div>
+
+          <p data-editable="binderText" class="text-xl sm:text-2xl leading-relaxed text-[#5c181c] max-w-md">
+            Happy birthday to my Aisha baby, I'm so grateful that college brought us together. I met you in the first year, and somehow, you made all these years so much easier and so much more beautiful. Thank you for being my person, for all the little moments, the endless memories, and for making college feel like home. I honestly can't imagine these years without you. So lucky to have met you, and even luckier to have you as my bestie. Love you always. Happy birthday, my favourite human
+          </p>
+        </div>
+
+        <!-- Right Page: Striped Mat Photo + Stickers + "Favorite person" -->
+        <div class="relative flex flex-col items-center justify-center py-4">
+          <div class="self-end mr-2 sm:mr-6 -mb-2 flex flex-col items-end text-[#7d1e24]">
+            <span data-editable="favoriteLabel" class="font-script font-semibold text-2xl sm:text-3xl">
+              Favorite person ♡
+            </span>
+            <svg viewBox="0 0 60 36" class="w-12 h-8 -mt-1 mr-5">
+              <path d="M 48 4 Q 26 8 18 30" fill="none" stroke="#7d1e24" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M 13 22 L 18 31 L 26 25" fill="none" stroke="#7d1e24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <!-- Tilted Photo on Red-and-Cream Striped Mat -->
+          <div class="relative inline-block">
+            <!-- Gingham Heart Sticker Top-Left -->
+            <svg viewBox="0 0 40 40" class="w-11 h-11 absolute -top-5 -left-5 z-20 -rotate-12 drop-shadow">
+              <path
+                d="M 20 11 C 20 4, 8 4, 8 13 C 8 22, 20 30, 20 33 C 20 30, 32 22, 32 13 C 32 4, 20 4, 20 11 Z"
+                fill="url(#ginghamHeartPat)"
+                stroke="#ffffff"
+                stroke-width="2.5"
+              />
+            </svg>
+
+            <!-- Subtle Striped Mat Border -->
+            <div
+              class="stripe-mat p-3 rounded-sm shadow-xl transform rotate-[2.5deg] cursor-pointer transition-transform duration-300 hover:scale-[1.03] hover:rotate-0"
+              data-photo-trigger="photo-1"
+            >
+              <div class="bg-[#fffdf9] p-2">
+                <div class="photo-slot relative w-[215px] sm:w-[235px] aspect-[4/4.3] overflow-hidden bg-[#e8dcc8]">
+                  <!-- PUT YOUR PHOTO 1 SRC HERE (e.g., src="photo1.jpg") -->
+                  <img
+                    id="photo-1"
+                    data-photo-index="0"
+                    src="img/photo1.jpeg"
+                    alt="Favorite person memory"
+                    class="w-full h-full object-cover"
+                    onerror="handlePhotoError(this, 0)"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Two Metallic Gold Star Stickers Bottom-Right -->
+            <svg viewBox="0 0 70 60" class="w-14 h-12 absolute -bottom-3 -right-5 z-20 drop-shadow">
+              <polygon points="24,4 29,18 44,18 32,27 36,41 24,32 12,41 16,27 4,18 19,18" fill="#e5b84b" stroke="#fff7d6" stroke-width="1.2" />
+              <polygon points="52,26 55,34 64,34 57,39 59,47 52,42 45,47 47,39 40,34 49,34" fill="#d49b35" stroke="#fff7d6" stroke-width="1" />
+            </svg>
+          </div>
+
+          <p data-editable="iLoveYouLabel" class="mt-5 font-script font-bold text-3xl text-[#6e1e21] tracking-wide">
+            I love you!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SECTION 2: OPEN ENVELOPE + HANDWRITTEN NOTE                       -->
+    <!-- ================================================================= -->
+    <section class="max-w-5xl mx-auto px-5 sm:px-8 py-16 reveal">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <!-- Left: Tilted Open Cream Envelope with Red-Striped Inner Flap & Tucked Photo -->
+        <div class="flex justify-center">
+          <div class="relative w-[295px] sm:w-[345px] pt-20 pb-4">
+            <!-- Open Cream Flap with Red-Striped Inner Liner & Heart Doodle -->
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[92%] h-[165px] transform -rotate-[4deg]">
+              <svg viewBox="0 0 320 155" class="w-full h-full drop-shadow-md">
+                <defs>
+                  <pattern id="redStripeFlap" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+                    <rect width="12" height="12" fill="#fdf6ec" />
+                    <rect width="5" height="12" fill="#c94c54" opacity="0.65" />
+                  </pattern>
+                </defs>
+                <!-- Outer Cream Flap -->
+                <polygon points="8,150 160,10 312,150" fill="#f5ebdc" stroke="#dfd0b8" stroke-width="2" />
+                <!-- Red-Striped Inner Liner -->
+                <polygon points="28,144 160,28 292,144" fill="url(#redStripeFlap)" />
+                <!-- Cream Heart Medallion on Flap -->
+                <circle cx="160" cy="78" r="19" fill="#fdf6ec" opacity="0.92" />
+                <path
+                  d="M 160 75 c 0-6 -10-6 -10 0 c 0 7 10 13 10 15 c 0-2 10-8 10-15 c 0-6 -10-6 -10 0 z"
+                  fill="none"
+                  stroke="#9e2a2b"
+                  stroke-width="2.2"
+                />
+              </svg>
+            </div>
+
+            <!-- Photo Tucked Neatly Inside Pocket -->
+            <div
+              class="relative z-10 mx-auto w-[86%] bg-[#fffdf9] p-2.5 shadow-2xl transform -rotate-[2deg] cursor-pointer transition-transform duration-300 hover:scale-[1.03]"
+              data-photo-trigger="photo-2"
+            >
+              <div class="stripe-mat w-full h-2.5 mb-2 rounded-xs opacity-85"></div>
+              <div class="photo-slot relative w-full aspect-[4/3] overflow-hidden bg-[#e8dcc8]">
+                <!-- PUT YOUR PHOTO 2 SRC HERE (e.g., src="photo2.jpg") -->
+                <img
+                  id="photo-2"
+                  data-photo-index="1"
+                  src="img/photo2.jpeg"
+                  alt="Warm birthday memory"
+                  class="w-full h-full object-cover"
+                  onerror="handlePhotoError(this, 1)"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Cream Handwritten Paragraph -->
+        <div class="text-center md:text-left">
+          <p data-editable="memoryPara1" class="text-xl sm:text-2xl leading-relaxed text-[#fdf6ec] tracking-wide">
+            One of the things I love most about you is how you make everyone around you feel safe and comfortable, just by being yourself. You have this beautiful way of making people feel seen, heard, and accepted without ever making them feel like they have to be someone else. Being around you feels like a little piece of home, and I hope you know how special that is. The world needs more people like you  and I'm so lucky to have you in my life.   
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SECTION 3: LITTLE BOX NOTE + TAPED POLAROID                       -->
+    <!-- ================================================================= -->
+    <section class="max-w-5xl mx-auto px-5 sm:px-8 py-16 reveal">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <!-- Left: Cream Handwritten Paragraph -->
+        <div class="order-2 md:order-1 text-center md:text-left">
+          <p data-editable="memoryPara2" class="text-xl sm:text-2xl leading-relaxed text-[#fdf6ec] tracking-wide">
+            You always say you want to become emotionally stronger and steadier, but I hope you know that you're already so beautiful in the way you are. You don't have to change yourself to be more deserving of love or to be enough. I love how deeply you feel, how much you care, and how you make everyone around you feel safe. I hope you learn to see yourself the way I see you, because you're already more than enough, just as you are. 
+          </p>
+        </div>
+
+        <!-- Right: Slightly Tilted Polaroid Taped at Top-Right with Pink/Red Gingham Tape -->
+        <div class="order-1 md:order-2 flex justify-center">
+          <div class="relative inline-block">
+            <!-- Pink/Red Gingham Washi Tape on Top-Right Corner -->
+            <div class="gingham-tape w-24 h-6 absolute -top-2 -right-6 rotate-[35deg] z-20"></div>
+
+            <div class="polaroid-frame w-[250px] sm:w-[278px] transform -rotate-[3deg]" data-photo-trigger="photo-3">
+              <div class="photo-slot relative w-full aspect-[4/4.3] overflow-hidden bg-[#e8dcc8]">
+                <!-- PUT YOUR PHOTO 3 SRC HERE (e.g., src="photo3.jpg") -->
+                <img
+                  id="photo-3"
+                  data-photo-index="2"
+                  src="img/photo3.jpeg"
+                  alt="Celebration memory"
+                  class="w-full h-full object-cover"
+                  onerror="handlePhotoError(this, 2)"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SECTION 4: 35MM FILM STRIP GALLERY                                -->
+    <!-- ================================================================= -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16 reveal">
+      <div class="relative">
+        <!-- White Ribbon Bow Sticker (Top-Left Corner) -->
+        <svg viewBox="0 0 110 110" class="w-20 sm:w-24 h-auto absolute -top-10 -left-2 sm:-left-6 z-20 pointer-events-none drop-shadow">
+          <path d="M 48 42 C 18 14, 10 48, 44 48 C 20 62, 22 92, 34 102" fill="none" stroke="#fdf6ec" stroke-width="3" stroke-linecap="round" />
+          <path d="M 52 42 C 82 14, 92 48, 56 48 C 76 62, 82 88, 72 98" fill="none" stroke="#fdf6ec" stroke-width="3" stroke-linecap="round" />
+          <circle cx="50" cy="45" r="4.8" fill="#fdf6ec" />
+        </svg>
+
+        <!-- Shiny Gold 5-Pointed Star Sticker (Bottom-Right Corner) -->
+        <svg viewBox="0 0 80 80" class="w-16 sm:w-20 h-auto absolute -bottom-7 -right-2 sm:-right-6 z-20 pointer-events-none drop-shadow-lg rotate-12">
+          <polygon points="40,4 50,28 76,28 55,44 63,70 40,54 17,70 25,44 4,28 30,28" fill="#e8bd52" stroke="#fff7d6" stroke-width="2" />
+        </svg>
+
+        <!-- Matte-Black 35mm Kodak-Style Film Strip -->
+        <div class="film-strip rounded-md py-3.5 px-2 sm:px-4 overflow-x-auto">
+          <div class="min-w-[680px]">
+            <!-- Kodak Top Markings -->
+            <div class="flex items-center justify-between text-[10px] tracking-widest text-[#d9a441] font-mono px-3 mb-1.5 opacity-90">
+              <span>KODAK 400TX</span>
+              <span>▲ 1A</span>
+              <span>KODAK 400TX</span>
+              <span>▲ 3A</span>
+              <span>KODAK 400TX</span>
+              <span>▲ 5A</span>
+            </div>
+
+            <!-- Top White Sprocket Holes -->
+            <div class="sprocket-row mb-3" data-sprockets="18"></div>
+
+            <!-- 5 Side-by-Side Clickable Film Frames -->
+            <div class="grid grid-cols-5 gap-3 px-2">
+              <div class="film-frame photo-slot relative aspect-[4/3.6] bg-[#262323] overflow-hidden rounded-[2px]" data-photo-trigger="photo-4">
+                <!-- PUT YOUR PHOTO 4 SRC HERE (Film Frame 1, e.g., src="film1.jpg") -->
+                <img
+                  id="photo-4"
+                  data-photo-index="3"
+                  src="img/photo4.jpeg"
+                  alt="Film frame 1"
+                  class="w-full h-full object-cover grayscale"
+                  onerror="handlePhotoError(this, 3)"
+                />
+              </div>
+
+              <div class="film-frame photo-slot relative aspect-[4/3.6] bg-[#262323] overflow-hidden rounded-[2px]" data-photo-trigger="photo-5">
+                <!-- PUT YOUR PHOTO 5 SRC HERE (Film Frame 2, e.g., src="film2.jpg") -->
+                <img
+                  id="photo-5"
+                  data-photo-index="4"
+                  src="img/photo8.jpeg"
+                  alt="Film frame 2"
+                  class="w-full h-full object-cover"
+                  onerror="handlePhotoError(this, 4)"
+                />
+              </div>
+
+              <div class="film-frame photo-slot relative aspect-[4/3.6] bg-[#262323] overflow-hidden rounded-[2px]" data-photo-trigger="photo-6">
+                <!-- PUT YOUR PHOTO 6 SRC HERE (Film Frame 3, e.g., src="film3.jpg") -->
+                <img
+                  id="photo-6"
+                  data-photo-index="5"
+                  src="img/photo6.jpeg"
+                  alt="Film frame 3"
+                  class="w-full h-full object-cover grayscale"
+                  onerror="handlePhotoError(this, 5)"
+                />
+              </div>
+
+              <div class="film-frame photo-slot relative aspect-[4/3.6] bg-[#262323] overflow-hidden rounded-[2px]" data-photo-trigger="photo-7">
+                <!-- PUT YOUR PHOTO 7 SRC HERE (Film Frame 4, e.g., src="film4.jpg") -->
+                <img
+                  id="photo-7"
+                  data-photo-index="6"
+                  src="img/photo7.jpeg"
+                  alt="Film frame 4"
+                  class="w-full h-full object-cover"
+                  onerror="handlePhotoError(this, 6)"
+                />
+              </div>
+
+              <div class="film-frame photo-slot relative aspect-[4/3.6] bg-[#262323] overflow-hidden rounded-[2px]" data-photo-trigger="photo-8">
+                <!-- PUT YOUR PHOTO 8 SRC HERE (Film Frame 5, e.g., src="film5.jpg") -->
+                <img
+                  id="photo-8"
+                  data-photo-index="7"
+                  src="img/photo5.jpeg"
+                  alt="Film frame 5"
+                  class="w-full h-full object-cover grayscale"
+                  onerror="handlePhotoError(this, 7)"
+                />
+              </div>
+            </div>
+
+            <!-- Bottom White Sprocket Holes -->
+            <div class="sprocket-row mt-3" data-sprockets="18"></div>
+
+            <!-- Subtle Gold Frame Numbers (1 to 5) -->
+            <div class="grid grid-cols-5 text-center text-[11px] tracking-widest text-[#d9a441] font-mono px-2 mt-1.5 opacity-90">
+              <span>1</span>
+              <span>2</span>
+              <span>3</span>
+              <span>4</span>
+              <span>5</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SECTION 5: FINAL POSTCARD STAGE                                   -->
+    <!-- (POSTCARD + LETTER + POLAROID + BEARS + CASSETTE)                 -->
+    <!-- ================================================================= -->
+    <section class="letter-stage reveal" aria-label="Final Birthday Postcard Letter">
+      <!--
+        ==================================================================
+        LAYER 1 (BACK, z-index: 1): PUT YOUR POSTCARD IMAGE SRC HERE
+        - Save your transparent scalloped postcard as "postcard.png" in the
+          same folder as index.html (or change src="postcard.jpg").
+        - If your postcard image is VERTICAL (portrait), add "is-portrait"
+          to the class below (e.g. class="postcard-bg is-portrait") OR use
+          the "Rotate Postcard 90°" toggle inside the Customize drawer.
+        - If no local postcard.png is found, onerror automatically renders
+          a vintage scalloped cream parchment SVG fallback.
+        ==================================================================
+      -->
+      <img
+        id="postcardImg"
+        class="postcard-bg"
+        src="postcard.png"
+        alt="Vintage Scalloped Postcard"
+        onerror="handlePostcardError(this)"
+      />
+
+      <!-- LAYER 2 (z-index: 2): Handwritten Letter Sitting Cleanly Inside the Postcard -->
+      <div class="letter-message">
+        <!-- Subtle Gold Sparkle Stars Near Corners -->
+        <span class="absolute -top-2 right-2 text-[#d9a441] text-lg select-none pointer-events-none">✦</span>
+        <span class="absolute -bottom-4 left-3 text-[#d9a441] text-sm select-none pointer-events-none">★</span>
+        <span class="absolute top-6 -left-3 text-[#d9a441] text-xs select-none pointer-events-none">✦</span>
+
+        <!-- Small Cute Red/Pink Ribbon Bow Above Letter -->
+        <svg viewBox="0 0 64 42" class="w-12 h-8 mx-auto mb-2">
+          <path
+            d="M 32 18 C 12 2, 8 28, 30 22 L 20 38 M 32 18 C 52 2, 56 28, 34 22 L 44 38"
+            fill="none"
+            stroke="#c93b44"
+            stroke-width="3.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="32" cy="19" r="4" fill="#9e2a2b" />
+        </svg>
+
+        <!-- Editable Dark-Burgundy Letter Message -->
+        <p data-editable="letterText" class="text-base sm:text-lg leading-relaxed text-[#4a1518] px-1">
+          Wishing you endless happiness, all the love your heart can hold, and a career that takes you to places you've always dreamed of. May life always be kinder to you than you expect. I'll always be rooting for you. Love youu
+        </p>
+      </div>
+
+      <!-- LAYER 3 (z-index: 3): Tilted Polaroid Overlapping Right Side of Postcard -->
+      <div class="stage-polaroid">
+        <!-- Red Gingham Heart Sticker on Top-Right Corner -->
+        <svg viewBox="0 0 40 40" class="w-11 h-11 absolute -top-4 -right-3 z-30 rotate-12 drop-shadow pointer-events-none">
+          <path
+            d="M 20 11 C 20 4, 8 4, 8 13 C 8 22, 20 30, 20 33 C 20 30, 32 22, 32 13 C 32 4, 20 4, 20 11 Z"
+            fill="url(#ginghamHeartPat)"
+            stroke="#ffffff"
+            stroke-width="2.5"
+          />
+        </svg>
+
+        <div class="polaroid-frame w-full" data-photo-trigger="photo-9">
+          <div class="photo-slot relative w-full aspect-[4/4.6] overflow-hidden bg-[#e8dcc8]">
+            <!-- PUT YOUR PHOTO 9 SRC HERE (Final Polaroid, e.g., src="photo9.jpg") -->
+            <img
+              id="photo-9"
+              data-photo-index="8"
+              src="img/photo9.jpeg"
+              alt="Final chapter memory"
+              class="w-full h-full object-cover"
+              onerror="handlePhotoError(this, 8)"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- LAYER 4 (z-index: 4): Cute Hugging Brown Teddy Bears on Bottom-Left Corner -->
+      <div class="stage-bears">
+        <svg viewBox="0 0 150 120" class="w-full h-auto">
+          <!-- Left Bear -->
+          <circle cx="42" cy="40" r="10" fill="#9c5a3c" />
+          <circle cx="68" cy="40" r="10" fill="#9c5a3c" />
+          <circle cx="55" cy="54" r="22" fill="#b36b49" />
+          <ellipse cx="55" cy="60" rx="9" ry="7" fill="#e6c3a5" />
+          <circle cx="49" cy="51" r="2.2" fill="#2b140d" />
+          <circle cx="61" cy="51" r="2.2" fill="#2b140d" />
+          <circle cx="55" cy="57" r="2.5" fill="#3d1e14" />
+          <ellipse cx="55" cy="92" rx="22" ry="24" fill="#b36b49" />
+
+          <!-- Right Bear -->
+          <circle cx="84" cy="44" r="9" fill="#82472d" />
+          <circle cx="108" cy="44" r="9" fill="#82472d" />
+          <circle cx="96" cy="57" r="20" fill="#995638" />
+          <ellipse cx="96" cy="62" rx="8" ry="6" fill="#e0b898" />
+          <circle cx="90" cy="54" r="2.2" fill="#2b140d" />
+          <circle cx="102" cy="54" r="2.2" fill="#2b140d" />
+          <circle cx="96" cy="59" r="2.4" fill="#3d1e14" />
+          <ellipse cx="96" cy="94" rx="20" ry="22" fill="#995638" />
+
+          <!-- Hugging Arms -->
+          <ellipse cx="75" cy="84" rx="14" ry="8" fill="#b36b49" transform="rotate(-12 75 84)" />
+          <ellipse cx="77" cy="92" rx="13" ry="7" fill="#995638" transform="rotate(14 77 92)" />
+
+          <!-- Small Red Heart Sticker Above Bears -->
+          <g transform="translate(60, 12) scale(0.95)">
+            <path
+              d="M 18 6 C 18 0, 8 0, 8 7 C 8 14, 18 20, 18 23 C 18 20, 28 14, 28 7 C 28 0, 18 0, 18 6 Z"
+              fill="#c93640"
+              stroke="#ffffff"
+              stroke-width="2"
+            />
+          </g>
+        </svg>
+      </div>
+
+      <!-- LAYER 5 (z-index: 5): Interactive Black Vintage Cassette Tape -->
+      <div class="stage-cassette">
+        <button
+          id="cassetteBtn"
+          type="button"
+          title="Click to play / pause birthday melody"
+          class="relative group focus:outline-none cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95"
+        >
+          <!-- Floating Musical Notes Spawn Layer -->
+          <div id="cassetteNotesLayer" class="absolute inset-0 pointer-events-none overflow-visible"></div>
+
+          <svg viewBox="0 0 240 152" class="w-[195px] sm:w-[222px] h-auto drop-shadow-[0_14px_22px_rgba(18,3,5,0.68)]">
+            <!-- Outer Black Cassette Shell -->
+            <rect x="6" y="6" width="228" height="140" rx="12" fill="#1b1818" stroke="#3f3a3a" stroke-width="2" />
+            <!-- Corner Screws -->
+            <circle cx="18" cy="18" r="3" fill="#57534e" />
+            <circle cx="222" cy="18" r="3" fill="#57534e" />
+            <circle cx="18" cy="134" r="3" fill="#57534e" />
+            <circle cx="222" cy="134" r="3" fill="#57534e" />
+            <!-- Cream Label -->
+            <rect x="20" y="18" width="200" height="86" rx="6" fill="#fdf6ec" />
+            <!-- Red & Gold Stripes -->
+            <rect x="20" y="34" width="200" height="6" fill="#9e2a2b" />
+            <rect x="20" y="42" width="200" height="3" fill="#d9a441" />
+            <!-- Top Label Text -->
+            <text x="120" y="30" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="11.5" fill="#4a1518">
+              SIDE A - BIRTHDAY MIX
+            </text>
+            <!-- Tape Window -->
+            <rect x="44" y="52" width="152" height="40" rx="18" fill="#292524" stroke="#d6c7b2" stroke-width="2" />
+            <!-- Left Spinning Reel -->
+            <g class="reel-spin" style="transform-origin: 76px 72px;">
+              <circle cx="76" cy="72" r="14" fill="#fdf6ec" />
+              <circle cx="76" cy="72" r="6" fill="#292524" />
+              <line x1="76" y1="58" x2="76" y2="86" stroke="#292524" stroke-width="2" />
+              <line x1="62" y1="72" x2="90" y2="72" stroke="#292524" stroke-width="2" />
+            </g>
+            <!-- Right Spinning Reel -->
+            <g class="reel-spin" style="transform-origin: 164px 72px;">
+              <circle cx="164" cy="72" r="14" fill="#fdf6ec" />
+              <circle cx="164" cy="72" r="6" fill="#292524" />
+              <line x1="164" y1="58" x2="164" y2="86" stroke="#292524" stroke-width="2" />
+              <line x1="150" y1="72" x2="178" y2="72" stroke="#292524" stroke-width="2" />
+            </g>
+            <!-- Center Tape Bridge -->
+            <rect x="98" y="63" width="44" height="18" rx="3" fill="#44403c" />
+            <!-- Bottom Trapezoid & "click me!" -->
+            <polygon points="48,146 60,114 180,114 192,146" fill="#2b2626" stroke="#3f3a3a" stroke-width="1.5" />
+            <text id="cassetteStatusText" x="120" y="135" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="15.5" fill="#fdf6ec">
+              click me!
+            </text>
+          </svg>
+        </button>
+
+        <!-- Floating Musical Note Icon on the Right -->
+        <span class="text-[#fdf6ec] text-2xl sm:text-3xl select-none float-soft">♫</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- LIGHTBOX MODAL (FOR ENLARGING ANY POLAROID OR FILM FRAME)           -->
+  <!-- =================================================================== -->
+  <div
+    id="lightbox"
+    class="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4"
+  >
+    <button
+      id="lightboxClose"
+      type="button"
+      aria-label="Close photo viewer"
+      class="absolute top-5 right-6 text-[#fdf6ec] text-4xl font-light hover:text-[#f7d9a8] transition-colors"
+    >
+      ×
+    </button>
+    <div class="bg-[#fffdf9] p-3 pb-10 rounded shadow-2xl max-w-2xl w-full max-h-[86vh] flex flex-col items-center">
+      <img id="lightboxImg" src="" alt="Enlarged memory" class="max-h-[70vh] w-auto object-contain rounded-sm" />
+      <p id="lightboxCaption" class="mt-3 text-[#4a1518] font-script font-semibold text-2xl"></p>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- CUSTOMIZE DRAWER & GIFT MODE                                        -->
+  <!-- =================================================================== -->
+  <button
+    id="customizeToggleBtn"
+    type="button"
+    style="display: none !important;"
+    class="ui-chrome font-ui fixed bottom-5 right-5 z-50 bg-[#fdf6ec] text-[#5c181c] hover:bg-[#f3eadc] px-4 py-2.5 rounded-full shadow-2xl border border-[#d9a441]/60 text-sm font-bold flex items-center gap-2 transition-transform hover:scale-105"
+  >
+    <span>✎</span> Customize
+  </button>
+
+  <aside
+    id="customizePanel"
+    class="font-ui fixed top-0 right-0 h-full w-full max-w-sm bg-[#fdf6ec] text-[#4a1518] z-[115] shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col"
+  >
+    <div class="flex items-center justify-between px-5 py-4 border-b border-[#e5d8c3] bg-[#f6ecde]">
+      <h2 class="font-serif-display font-bold text-xl text-[#6e1e21]">Customize Scrapbook</h2>
+      <button id="customizeCloseBtn" type="button" class="text-2xl text-[#6e1e21] hover:opacity-70">×</button>
+    </div>
+
+    <div class="p-5 overflow-y-auto flex-1 space-y-6 text-sm">
+      <!-- 1. Birthday Age & Cover Title -->
+      <div class="space-y-3">
+        <h3 class="font-serif-display font-semibold text-xs uppercase tracking-wider text-[#9e2a2b]">Cover &amp; Age</h3>
+        <div>
+          <label for="inputAge" class="block text-xs font-semibold text-[#6e1e21] mb-1">Birthday Age Number</label>
+          <input
+            id="inputAge"
+            type="text"
+            value="20"
+            maxlength="4"
+            class="w-full px-3 py-2 rounded-lg border border-[#d8c8b0] bg-white focus:outline-none focus:border-[#9e2a2b]"
+          />
+        </div>
+        <div>
+          <label for="inputCoverTitle" class="block text-xs font-semibold text-[#6e1e21] mb-1">Envelope Card Title</label>
+          <input
+            id="inputCoverTitle"
+            type="text"
+            value="Happy Birthday"
+            class="w-full px-3 py-2 rounded-lg border border-[#d8c8b0] bg-white focus:outline-none focus:border-[#9e2a2b]"
+          />
+        </div>
+      </div>
+
+      <!-- 2. Inline Text & Photo Edit Toggle -->
+      <div class="p-3.5 rounded-xl bg-[#f3eadc] border border-[#e2d3bc] flex items-center justify-between gap-3">
+        <div>
+          <p class="font-bold text-[#6e1e21]">Inline Text &amp; Photo Edit</p>
+          <p class="text-xs text-[#7d1e24]/80">Click any text or photo on the page to edit</p>
+        </div>
+        <input id="toggleEditMode" type="checkbox" class="w-5 h-5 accent-[#9e2a2b] cursor-pointer" />
+      </div>
+
+      <!-- 3. Postcard Background Uploader & Rotate 90° Switch -->
+      <div class="space-y-2.5 p-3.5 rounded-xl bg-[#f9f2e6] border border-[#e2d3bc]">
+        <h3 class="font-serif-display font-semibold text-xs uppercase tracking-wider text-[#9e2a2b]">
+          Section 5 Postcard Background
+        </h3>
+        <p class="text-xs text-[#7d1e24]/85">
+          Test your own <code>postcard.png</code> or <code>postcard.jpg</code> right behind the letter, Polaroid &amp; cassette:
+        </p>
+        <label class="block w-full text-center py-2 px-3 rounded-lg bg-[#6e1e21] text-[#fdf6ec] hover:bg-[#822529] cursor-pointer transition-colors text-xs font-semibold">
+          Upload Postcard Background
+          <input id="inputPostcardFile" type="file" accept="image/*" class="hidden" />
+        </label>
+        <label class="flex items-center justify-between pt-1 cursor-pointer">
+          <span class="text-xs font-semibold text-[#5c181c]">Rotate Postcard 90° (for vertical files)</span>
+          <input id="toggleRotatePostcard" type="checkbox" class="w-4 h-4 accent-[#9e2a2b] cursor-pointer" />
+        </label>
+      </div>
+
+      <!-- 4. Replace Any of the 9 Scrapbook Photos -->
+      <div class="space-y-2.5">
+        <h3 class="font-serif-display font-semibold text-xs uppercase tracking-wider text-[#9e2a2b]">
+          Replace 9 Scrapbook Photos
+        </h3>
+        <div id="photoUploadList" class="grid grid-cols-3 gap-2"></div>
+      </div>
+
+      <!-- 5. Custom Cassette MP3 Upload -->
+      <div class="space-y-2">
+        <h3 class="font-serif-display font-semibold text-xs uppercase tracking-wider text-[#9e2a2b]">
+          Cassette Player Audio
+        </h3>
+        <p class="text-xs text-[#7d1e24]/80">Default plays a warm music-box Happy Birthday. Or upload your own MP3:</p>
+        <label class="block w-full text-center py-2 px-3 rounded-lg bg-[#6e1e21] text-[#fdf6ec] hover:bg-[#822529] cursor-pointer transition-colors text-xs font-semibold">
+          Upload Custom Song (MP3 / WAV)
+          <input id="inputCustomAudio" type="file" accept="audio/*" class="hidden" />
+        </label>
+        <p id="customAudioName" class="text-xs text-[#6e1e21] font-semibold truncate"></p>
+      </div>
+
+      <!-- 6. Gift Mode & Reset -->
+      <div class="pt-3 border-t border-[#e5d8c3] space-y-2.5">
+        <button
+          id="giftModeBtn"
+          type="button"
+          class="w-full py-2.5 px-4 rounded-xl bg-[#d9a441] text-[#3d1114] font-bold hover:bg-[#c99535] transition-colors shadow-sm"
+        >
+          Enable Gift Mode (Hide Controls)
+        </button>
+        <p class="text-[11px] text-center text-[#7d1e24]/80">
+          In Gift Mode, press <strong>Shift + C</strong> or double-click the bottom-right corner to restore Customize.
+        </p>
+        <button
+          id="resetAllBtn"
+          type="button"
+          class="w-full py-2 px-4 rounded-xl border border-[#9e2a2b]/40 text-[#9e2a2b] font-semibold hover:bg-[#9e2a2b]/10 transition-colors text-xs"
+        >
+          Reset Everything to Defaults
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Hidden File Input for Direct Photo Replacement -->
+  <input id="directPhotoInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- =================================================================== -->
+  <!-- JAVASCRIPT: INTERACTIONS, FALLBACKS, AUDIO & PERSISTENCE            -->
+  <!-- =================================================================== -->
+  <script>
+    /* =====================================================================
+       1. WARM ROMANTIC SVG PLACEHOLDER ART & SCALLOPED POSTCARD FALLBACK
+          (Uses Blob URLs so there are zero external broken links)
+       ===================================================================== */
+    const PHOTO_META = [
+      { id: 'photo-1', label: '1. Binder', caption: 'Favorite person ♡' },
+      { id: 'photo-2', label: '2. Envelope', caption: 'Warmest memories' },
+      { id: 'photo-3', label: '3. Box Polaroid', caption: 'Little box of everything 🤍' },
+      { id: 'photo-4', label: '4. Film #1', caption: 'Autumn walks together' },
+      { id: 'photo-5', label: '5. Film #2', caption: 'Rainy evening umbrella' },
+      { id: 'photo-6', label: '6. Film #3', caption: 'Vintage B&W laughs' },
+      { id: 'photo-7', label: '7. Film #4', caption: 'Golden hour by the shore' },
+      { id: 'photo-8', label: '8. Film #5', caption: 'Midnight stargazing' },
+      { id: 'photo-9', label: '9. Final', caption: 'Whatever comes next ♡' }
+    ];
+
+    /**
+     * Generates a horizontal scalloped vintage cream parchment postcard SVG
+     * whenever local "postcard.png" is not present in the folder.
+     */
+    function createPostcardFallbackUrl() {
+      const w = 640;
+      const h = 420;
+      const r = 11;
+      const step = 28;
+      let holes = '';
+
+      // Top & bottom semicircular scalloped cutouts
+      for (let x = 22; x <= w - 22; x += step) {
+        holes += `<circle cx="${x}" cy="0" r="${r}" fill="black"/>`;
+        holes += `<circle cx="${x}" cy="${h}" r="${r}" fill="black"/>`;
+      }
+      // Left & right semicircular scalloped cutouts
+      for (let y = 22; y <= h - 22; y += step) {
+        holes += `<circle cx="0" cy="${y}" r="${r}" fill="black"/>`;
+        holes += `<circle cx="${w}" cy="${y}" r="${r}" fill="black"/>`;
+      }
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">
+          <defs>
+            <mask id="stampMask">
+              <rect width="${w}" height="${h}" fill="white"/>
+              ${holes}
+            </mask>
+            <linearGradient id="parchmentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fbf3e6"/>
+              <stop offset="52%" stop-color="#f3e5d0"/>
+              <stop offset="100%" stop-color="#ead7bc"/>
+            </linearGradient>
+            <radialGradient id="teaStain1" cx="28%" cy="32%" r="36%">
+              <stop offset="0%" stop-color="#cfa87c" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#cfa87c" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="teaStain2" cx="78%" cy="74%" r="34%">
+              <stop offset="0%" stop-color="#b88c5e" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#b88c5e" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <g mask="url(#stampMask)">
+            <rect width="${w}" height="${h}" fill="url(#parchmentGrad)"/>
+            <rect width="${w}" height="${h}" fill="url(#teaStain1)"/>
+            <rect width="${w}" height="${h}" fill="url(#teaStain2)"/>
+            <!-- Delicate inner aged frame border -->
+            <rect x="20" y="20" width="${w - 40}" height="${h - 40}" fill="none" stroke="#c9b193" stroke-width="1" stroke-dasharray="4 5" opacity="0.55"/>
+          </g>
+        </svg>
+      `;
+      return URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    }
+
+    /**
+     * Generates cohesive romantic aesthetic SVG illustrations for all 9 photos.
+     */
+    function createSceneBlobUrl(index) {
+      const scenes = [
+        // 0: Golden sunset silhouette couple
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 430">
+          <defs><linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f2a679"/><stop offset="58%" stop-color="#d8686a"/><stop offset="100%" stop-color="#581b28"/></linearGradient></defs>
+          <rect width="400" height="430" fill="url(#g0)"/>
+          <circle cx="200" cy="175" r="58" fill="#fde4b8" opacity="0.86"/>
+          <path d="M0 300 Q200 268 400 300 L400 430 L0 430 Z" fill="#3a121b"/>
+          <circle cx="155" cy="245" r="28" fill="#23090f"/><path d="M115 352 Q155 270 195 352 Z" fill="#23090f"/>
+          <circle cx="235" cy="252" r="25" fill="#23090f"/><path d="M198 352 Q235 275 275 352 Z" fill="#23090f"/>
+          <path d="M195 215 c0-6-10-6-10 0 c0 7 10 13 10 15 c0-2 10-8 10-15 c0-6-10-6-10 0z" fill="#fde4b8"/>
+        </svg>`,
+        // 1: Cozy fairy-lights coffee date
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+          <rect width="400" height="300" fill="#3b1d24"/>
+          <path d="M0 45 Q200 105 400 40" fill="none" stroke="#8c6252" stroke-width="2"/>
+          <circle cx="65" cy="63" r="7" fill="#fde68a"/><circle cx="135" cy="76" r="8" fill="#fef08a"/>
+          <circle cx="210" cy="78" r="7" fill="#fde68a"/><circle cx="285" cy="69" r="8" fill="#fef08a"/>
+          <circle cx="350" cy="52" r="7" fill="#fde68a"/>
+          <rect x="60" y="210" width="280" height="90" rx="8" fill="#5e2c33"/>
+          <rect x="130" y="174" width="42" height="38" rx="6" fill="#fdf6ec"/>
+          <rect x="225" y="174" width="42" height="38" rx="6" fill="#fdf6ec"/>
+          <path d="M148 164 Q154 148 148 136 M244 164 Q250 148 244 136" stroke="#fdf6ec" stroke-width="3" fill="none" opacity="0.6"/>
+        </svg>`,
+        // 2: Warm sepia Polaroid portrait
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 430">
+          <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ebd0bc"/><stop offset="100%" stop-color="#a85258"/></linearGradient></defs>
+          <rect width="400" height="430" fill="url(#g2)"/>
+          <circle cx="155" cy="215" r="46" fill="#471820"/><ellipse cx="155" cy="342" rx="68" ry="85" fill="#5e212b"/>
+          <circle cx="248" cy="230" r="42" fill="#361017"/><ellipse cx="248" cy="352" rx="62" ry="80" fill="#4a1720"/>
+          <circle cx="320" cy="80" r="18" fill="#fff4e0" opacity="0.5"/>
+          <circle cx="70" cy="110" r="12" fill="#fff4e0" opacity="0.4"/>
+        </svg>`,
+        // 3: Film 1 - Autumn park stroll
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 360">
+          <rect width="400" height="360" fill="#c97b63"/>
+          <rect y="230" width="400" height="130" fill="#6e2c26"/>
+          <circle cx="90" cy="120" r="65" fill="#9e3b33" opacity="0.82"/>
+          <circle cx="320" cy="110" r="75" fill="#b84e39" opacity="0.82"/>
+          <circle cx="178" cy="205" r="18" fill="#2b0f13"/><rect x="166" y="225" width="24" height="62" rx="10" fill="#2b0f13"/>
+          <circle cx="220" cy="212" r="16" fill="#2b0f13"/><rect x="209" y="230" width="22" height="58" rx="10" fill="#2b0f13"/>
+        </svg>`,
+        // 4: Film 2 - Rainy evening umbrella
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 360">
+          <rect width="400" height="360" fill="#2c2433"/>
+          <path d="M95 165 Q200 75 305 165 Z" fill="#9e2a2b"/>
+          <line x1="200" y1="165" x2="200" y2="275" stroke="#e5d5c3" stroke-width="4"/>
+          <circle cx="175" cy="210" r="17" fill="#17121c"/><circle cx="225" cy="215" r="16" fill="#17121c"/>
+          <path d="M150 320 Q175 235 200 320 Z" fill="#17121c"/><path d="M200 320 Q225 238 250 320 Z" fill="#17121c"/>
+          <g stroke="#cbd5e1" stroke-width="1.5" opacity="0.45"><line x1="50" y1="30" x2="40" y2="80"/><line x1="120" y1="20" x2="110" y2="70"/><line x1="330" y1="40" x2="320" y2="90"/><line x1="360" y1="120" x2="350" y2="170"/></g>
+        </svg>`,
+        // 5: Film 3 - Vintage monochrome laugh
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 360">
+          <rect width="400" height="360" fill="#d6d3d1"/>
+          <circle cx="165" cy="165" r="42" fill="#292524"/><ellipse cx="165" cy="292" rx="64" ry="85" fill="#44403c"/>
+          <circle cx="242" cy="178" r="38" fill="#1c1917"/><ellipse cx="242" cy="300" rx="58" ry="80" fill="#292524"/>
+          <circle cx="80" cy="70" r="24" fill="#fafaf9" opacity="0.6"/>
+        </svg>`,
+        // 6: Film 4 - Sunset by the shore
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 360">
+          <defs><linearGradient id="g6" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="55%" stop-color="#be123c"/><stop offset="100%" stop-color="#3b0d18"/></linearGradient></defs>
+          <rect width="400" height="360" fill="url(#g6)"/>
+          <circle cx="200" cy="190" r="46" fill="#fef3c7"/>
+          <rect y="210" width="400" height="150" fill="#4c1120" opacity="0.85"/>
+          <ellipse cx="200" cy="235" rx="55" ry="6" fill="#fde68a" opacity="0.5"/>
+          <circle cx="170" cy="220" r="14" fill="#1f070c"/><circle cx="215" cy="224" r="13" fill="#1f070c"/>
+        </svg>`,
+        // 7: Film 5 - Midnight stargazing
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 360">
+          <rect width="400" height="360" fill="#18181b"/>
+          <circle cx="310" cy="75" r="26" fill="#f4f4f5"/>
+          <circle cx="322" cy="68" r="24" fill="#18181b"/>
+          <g fill="#fafafa"><circle cx="70" cy="65" r="2.5"/><circle cx="140" cy="45" r="2"/><circle cx="220" cy="85" r="2.5"/><circle cx="95" cy="135" r="2"/><circle cx="265" cy="130" r="2"/></g>
+          <path d="M0 265 Q200 220 400 270 L400 360 L0 360 Z" fill="#09090b"/>
+          <circle cx="182" cy="230" r="15" fill="#27272a"/><circle cx="214" cy="234" r="14" fill="#27272a"/>
+        </svg>`,
+        // 8: Final Polaroid - Mirror selfie aesthetic
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 460">
+          <defs><linearGradient id="g8" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f3dfd1"/><stop offset="100%" stop-color="#b5656b"/></linearGradient></defs>
+          <rect width="400" height="460" fill="url(#g8)"/>
+          <rect x="30" y="30" width="340" height="400" rx="16" fill="none" stroke="#fdf6ec" stroke-width="6" opacity="0.65"/>
+          <circle cx="165" cy="215" r="38" fill="#4a151c"/><path d="M115 390 Q165 265 215 390 Z" fill="#4a151c"/>
+          <circle cx="242" cy="230" r="35" fill="#6e1e21"/><path d="M196 390 Q242 275 292 390 Z" fill="#6e1e21"/>
+          <rect x="225" y="255" width="24" height="40" rx="4" fill="#fdf6ec" stroke="#4a151c" stroke-width="2"/>
+        </svg>`
+      ];
+
+      return URL.createObjectURL(new Blob([scenes[index % scenes.length]], { type: 'image/svg+xml' }));
+    }
+
+    // Global image error fallbacks (called from inline onerror attributes)
+    window.handlePostcardError = function (imgEl) {
+      imgEl.onerror = null;
+      imgEl.src = createPostcardFallbackUrl();
+    };
+
+    window.handlePhotoError = function (imgEl, idx) {
+      imgEl.onerror = null;
+      imgEl.src = createSceneBlobUrl(idx);
+    };
+
+    /* =====================================================================
+       2. STATE PERSISTENCE (localStorage) & TOAST HELPER
+       ===================================================================== */
+    const STORAGE_KEY = 'birthday_scrapbook_v2';
+    let savedState = {};
+
+    try {
+      savedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    } catch (err) {
+      savedState = {};
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState));
+      } catch (err) {
+        // Ignore storage quota errors for very large uploaded images
+      }
+    }
+
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove('opacity-0', '-translate-y-2');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', '-translate-y-2');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    /* =====================================================================
+       3. INITIALIZE PHOTOS, POSTCARD, SPROCKETS & SAVED EDITS
+       ===================================================================== */
+    function initPhotosAndPanel() {
+      const uploadList = document.getElementById('photoUploadList');
+      uploadList.innerHTML = '';
+
+      PHOTO_META.forEach((meta, idx) => {
+        const imgEl = document.getElementById(meta.id);
+        if (imgEl) {
+          const currentAttr = imgEl.getAttribute('src') || '';
+          const isPlaceholder = currentAttr.startsWith('data:image/svg+xml');
+          if (savedState.photos && savedState.photos[meta.id]) {
+            imgEl.src = savedState.photos[meta.id];
+          } else if (isPlaceholder) {
+            imgEl.src = createSceneBlobUrl(idx);
+          }
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'p-2 rounded-lg bg-[#f3eadc] hover:bg-[#e8dcc8] border border-[#d8c8b0] text-xs font-semibold text-[#5c181c] text-center transition-colors';
+        btn.textContent = meta.label;
+        btn.addEventListener('click', () => triggerPhotoUpload(meta.id));
+        uploadList.appendChild(btn);
+      });
+
+      // Restore uploaded postcard & rotation preference
+      const postcardImg = document.getElementById('postcardImg');
+      const rotateToggle = document.getElementById('toggleRotatePostcard');
+      if (savedState.postcardSrc) {
+        postcardImg.src = savedState.postcardSrc;
+      }
+      if (savedState.postcardRotated) {
+        postcardImg.classList.add('is-portrait');
+        rotateToggle.checked = true;
+      }
+    }
+
+    function initSprockets() {
+      document.querySelectorAll('[data-sprockets]').forEach((row) => {
+        const count = parseInt(row.getAttribute('data-sprockets'), 10) || 18;
+        row.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+          const hole = document.createElement('div');
+          hole.className = 'sprocket-hole';
+          row.appendChild(hole);
+        }
+      });
+    }
+
+    function initSavedTexts() {
+      if (!savedState.texts) return;
+      document.querySelectorAll('[data-editable]').forEach((el) => {
+        const key = el.getAttribute('data-editable');
+        if (savedState.texts[key]) {
+          el.innerText = savedState.texts[key];
+        }
+      });
+      if (savedState.texts.ageNumber) {
+        document.getElementById('inputAge').value = savedState.texts.ageNumber;
+      }
+      if (savedState.texts.coverTitle) {
+        document.getElementById('inputCoverTitle').value = savedState.texts.coverTitle;
+      }
+    }
+
+    /* =====================================================================
+       4. HERO ENVELOPE OPEN/CLOSE & CANON G7X CAMERA SHUTTER FLASH
+       ===================================================================== */
+    const heroCover = document.getElementById('heroCover');
+    const scrapbookMain = document.getElementById('scrapbookMain');
+    const envelopeTrigger = document.getElementById('envelopeTrigger');
+    const clickMeBtn = document.getElementById('clickMeBtn');
+    const backToCoverBtn = document.getElementById('backToCoverBtn');
+    const cameraBtn = document.getElementById('cameraBtn');
+    const cameraFlash = document.getElementById('camera-flash');
+
+    function spawnHeartConfetti(x, y) {
+      const symbols = ['♡', '♥', '✦', '★'];
+      const colors = ['#fdf6ec', '#f7c6cc', '#d9a441', '#e04752'];
+      for (let i = 0; i < 20; i++) {
+        const span = document.createElement('span');
+        span.className = 'confetti-particle text-xl';
+        span.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        span.style.color = colors[Math.floor(Math.random() * colors.length)];
+        span.style.left = `${x}px`;
+        span.style.top = `${y}px`;
+        const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.4;
+        const dist = 75 + Math.random() * 145;
+        span.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        span.style.setProperty('--ty', `${Math.sin(angle) * dist - 42}px`);
+        span.style.setProperty('--rot', `${(Math.random() - 0.5) * 260}deg`);
+        document.body.appendChild(span);
+        setTimeout(() => span.remove(), 1200);
+      }
+    }
+
+    function openScrapbook() {
+      envelopeTrigger.classList.add('envelope-opening');
+      const rect = envelopeTrigger.getBoundingClientRect();
+      spawnHeartConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+      setTimeout(() => {
+        heroCover.classList.add('opacity-0');
+        setTimeout(() => {
+          heroCover.classList.add('hidden');
+          scrapbookMain.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          requestAnimationFrame(() => {
+            scrapbookMain.classList.remove('opacity-0');
+            observeReveals();
+          });
+        }, 520);
+      }, 420);
+    }
+
+    envelopeTrigger.addEventListener('click', openScrapbook);
+    clickMeBtn.addEventListener('click', openScrapbook);
+
+    backToCoverBtn.addEventListener('click', () => {
+      scrapbookMain.classList.add('opacity-0');
+      setTimeout(() => {
+        scrapbookMain.classList.add('hidden');
+        heroCover.classList.remove('hidden');
+        envelopeTrigger.classList.remove('envelope-opening');
+        requestAnimationFrame(() => {
+          heroCover.classList.remove('opacity-0');
+        });
+      }, 450);
+    });
+
+    function playShutterSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(920, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.065);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.075);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.085);
+      } catch (err) {}
+    }
+
+    cameraBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      playShutterSound();
+      cameraFlash.classList.add('flash-active');
+      setTimeout(() => cameraFlash.classList.remove('flash-active'), 120);
+      showToast('Snap! Memory captured ♡');
+    });
+
+    /* =====================================================================
+       5. INTERACTIVE CASSETTE PLAYER (WEB AUDIO MUSIC-BOX + CUSTOM MP3)
+       ===================================================================== */
+    const cassetteBtn = document.getElementById('cassetteBtn');
+    const cassetteStatusText = document.getElementById('cassetteStatusText');
+    const cassetteNotesLayer = document.getElementById('cassetteNotesLayer');
+    const inputCustomAudio = document.getElementById('inputCustomAudio');
+    const customAudioName = document.getElementById('customAudioName');
+
+    let isPlaying = false;
+    let audioCtx = null;
+    let melodyTimeout = null;
+    let noteInterval = null;
+    let customAudioEl = new Audio('song.mp3'); // Change to 'music/song.mp3' if inside a folder
+    customAudioEl.loop = true;
+
+    const BIRTHDAY_MELODY = [
+      [392.0, 0.35], [392.0, 0.25], [440.0, 0.6], [392.0, 0.6], [523.25, 0.6], [493.88, 1.1],
+      [392.0, 0.35], [392.0, 0.25], [440.0, 0.6], [392.0, 0.6], [587.33, 0.6], [523.25, 1.1],
+      [392.0, 0.35], [392.0, 0.25], [783.99, 0.6], [659.25, 0.6], [523.25, 0.6], [493.88, 0.6], [440.0, 0.9],
+      [698.46, 0.35], [698.46, 0.25], [659.25, 0.6], [523.25, 0.6], [587.33, 0.6], [523.25, 1.3]
+    ];
+
+    function playMusicBoxNote(freq, startTime, duration) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const overtone = audioCtx.createOscillator();
+      const overtoneGain = audioCtx.createGain();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, startTime);
+      overtone.type = 'triangle';
+      overtone.frequency.setValueAtTime(freq * 2, startTime);
+      overtoneGain.gain.setValueAtTime(0.035, startTime);
+
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.linearRampToValueAtTime(0.14, startTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration + 0.35);
+
+      osc.connect(gain);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(startTime);
+      overtone.start(startTime);
+      osc.stop(startTime + duration + 0.4);
+      overtone.stop(startTime + duration + 0.4);
+    }
+
+    function scheduleMelodyLoop() {
+      if (!isPlaying) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      let t = audioCtx.currentTime + 0.05;
+      let totalDuration = 0;
+
+      BIRTHDAY_MELODY.forEach(([freq, dur]) => {
+        playMusicBoxNote(freq, t, dur);
+        t += dur;
+        totalDuration += dur;
+      });
+
+      melodyTimeout = setTimeout(() => {
+        if (isPlaying) scheduleMelodyLoop();
+      }, (totalDuration + 0.65) * 1000);
+    }
+
+    function spawnFloatingNote() {
+      const notes = ['♪', '♫', '♬'];
+      const el = document.createElement('span');
+      el.className = 'music-note-particle';
+      el.textContent = notes[Math.floor(Math.random() * notes.length)];
+      el.style.left = `${22 + Math.random() * 56}%`;
+      el.style.top = '8%';
+      cassetteNotesLayer.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    function startCassette() {
+      isPlaying = true;
+      cassetteBtn.classList.add('cassette-playing');
+      cassetteStatusText.textContent = 'playing... ♪';
+      noteInterval = setInterval(spawnFloatingNote, 650);
+      spawnFloatingNote();
+
+      if (customAudioEl) {
+        customAudioEl.play().catch(() => {});
+      } else {
+        scheduleMelodyLoop();
+      }
+    }
+
+    function stopCassette() {
+      isPlaying = false;
+      cassetteBtn.classList.remove('cassette-playing');
+      cassetteStatusText.textContent = 'click me!';
+      clearTimeout(melodyTimeout);
+      clearInterval(noteInterval);
+
+      if (customAudioEl) customAudioEl.pause();
+      if (audioCtx && audioCtx.state === 'running') audioCtx.suspend();
+    }
+
+    cassetteBtn.addEventListener('click', () => {
+      if (isPlaying) stopCassette();
+      else startCassette();
+    });
+
+    inputCustomAudio.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      stopCassette();
+      customAudioEl = new Audio(URL.createObjectURL(file));
+      customAudioEl.loop = true;
+      customAudioName.textContent = `Loaded: ${file.name}`;
+      showToast('Custom cassette song loaded!');
+    });
+
+    /* =====================================================================
+       6. LIGHTBOX VIEWER & PHOTO / POSTCARD FILE UPLOADS
+       ===================================================================== */
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const lightboxClose = document.getElementById('lightboxClose');
+    const directPhotoInput = document.getElementById('directPhotoInput');
+    const inputPostcardFile = document.getElementById('inputPostcardFile');
+    const toggleRotatePostcard = document.getElementById('toggleRotatePostcard');
+    const postcardImgEl = document.getElementById('postcardImg');
+
+    let isEditMode = false;
+    let activePhotoSlotId = null;
+
+    function triggerPhotoUpload(photoId) {
+      activePhotoSlotId = photoId;
+      directPhotoInput.value = '';
+      directPhotoInput.click();
+    }
+
+    directPhotoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file || !activePhotoSlotId) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const imgEl = document.getElementById(activePhotoSlotId);
+        if (imgEl) imgEl.src = ev.target.result;
+        if (!savedState.photos) savedState.photos = {};
+        savedState.photos[activePhotoSlotId] = ev.target.result;
+        saveState();
+        showToast('Photo updated!');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Postcard background upload & auto-orientation check
+    inputPostcardFile.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        postcardImgEl.src = dataUrl;
+        savedState.postcardSrc = dataUrl;
+
+        // Auto-detect if uploaded postcard is portrait (vertical) and offer smooth orientation
+        const probe = new Image();
+        probe.onload = () => {
+          const isVertical = probe.naturalHeight > probe.naturalWidth;
+          postcardImgEl.classList.toggle('is-portrait', isVertical);
+          toggleRotatePostcard.checked = isVertical;
+          savedState.postcardRotated = isVertical;
+          saveState();
+          showToast(
+            isVertical
+              ? 'Postcard loaded & rotated 90° to landscape!'
+              : 'Postcard background updated!'
+          );
+        };
+        probe.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    toggleRotatePostcard.addEventListener('change', (e) => {
+      const rotated = e.target.checked;
+      postcardImgEl.classList.toggle('is-portrait', rotated);
+      savedState.postcardRotated = rotated;
+      saveState();
+    });
+
+    document.querySelectorAll('[data-photo-trigger]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const photoId = el.getAttribute('data-photo-trigger');
+        if (isEditMode) {
+          triggerPhotoUpload(photoId);
+          return;
+        }
+        const imgEl = document.getElementById(photoId);
+        const meta = PHOTO_META.find((m) => m.id === photoId);
+        if (!imgEl) return;
+        lightboxImg.src = imgEl.src;
+        lightboxCaption.textContent = meta ? meta.caption : '';
+        lightbox.classList.remove('hidden');
+        lightbox.classList.add('flex');
+      });
+    });
+
+    function closeLightbox() {
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+    }
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    /* =====================================================================
+       7. CUSTOMIZE DRAWER, INLINE EDITING & GIFT MODE
+       ===================================================================== */
+    const customizeToggleBtn = document.getElementById('customizeToggleBtn');
+    const customizePanel = document.getElementById('customizePanel');
+    const customizeCloseBtn = document.getElementById('customizeCloseBtn');
+    const inputAge = document.getElementById('inputAge');
+    const inputCoverTitle = document.getElementById('inputCoverTitle');
+    const toggleEditMode = document.getElementById('toggleEditMode');
+    const giftModeBtn = document.getElementById('giftModeBtn');
+    const resetAllBtn = document.getElementById('resetAllBtn');
+    const giftUnlockHotspot = document.getElementById('gift-unlock-hotspot');
+
+    function openPanel() {
+      customizePanel.classList.remove('translate-x-full');
+    }
+
+    function closePanel() {
+      customizePanel.classList.add('translate-x-full');
+    }
+
+    customizeToggleBtn.addEventListener('click', openPanel);
+    customizeCloseBtn.addEventListener('click', closePanel);
+
+    inputAge.addEventListener('input', (e) => {
+      const val = e.target.value || '20';
+      document.getElementById('ageNumberDisplay').textContent = val;
+      if (!savedState.texts) savedState.texts = {};
+      savedState.texts.ageNumber = val;
+      saveState();
+    });
+
+    inputCoverTitle.addEventListener('input', (e) => {
+      const val = e.target.value || 'Happy Birthday';
+      document.getElementById('coverTitleText').innerText = val;
+      if (!savedState.texts) savedState.texts = {};
+      savedState.texts.coverTitle = val;
+      saveState();
+    });
+
+    function setEditMode(active) {
+      isEditMode = active;
+      toggleEditMode.checked = active;
+      document.body.classList.toggle('edit-mode-active', active);
+      document.querySelectorAll('[data-editable]').forEach((el) => {
+        el.contentEditable = 'false';
+      });
+    }
+
+    toggleEditMode.addEventListener('change', (e) => {
+      setEditMode(e.target.checked);
+      showToast(e.target.checked ? 'Edit Mode ON: Click any text or photo' : 'Edit Mode OFF');
+    });
+
+    document.querySelectorAll('[data-editable]').forEach((el) => {
+      el.addEventListener('input', () => {
+        const key = el.getAttribute('data-editable');
+        if (!savedState.texts) savedState.texts = {};
+        savedState.texts[key] = el.innerText;
+        saveState();
+      });
+    });
+
+    // Gift Mode: hides all UI chrome and disables edit outlines
+    let isGiftMode = false;
+
+    function setGiftMode(active) {
+      isGiftMode = active;
+      if (active) {
+        setEditMode(false);
+        closePanel();
+      }
+      document.querySelectorAll('.ui-chrome').forEach((el) => {
+        el.classList.toggle('hidden', active);
+      });
+      showToast(
+        active
+          ? 'Gift Mode ON — Press Shift+C or double-click bottom-right to exit'
+          : 'Customize controls restored'
+      );
+    }
+
+    giftModeBtn.addEventListener('click', () => setGiftMode(true));
+
+    giftUnlockHotspot.addEventListener('dblclick', () => {
+      if (isGiftMode) setGiftMode(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!lightbox.classList.contains('hidden')) closeLightbox();
+        else closePanel();
+      }
+      if (e.shiftKey && e.key.toLowerCase() === 'c' && isGiftMode) {
+        setGiftMode(false);
+      }
+    });
+
+    resetAllBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      window.location.reload();
+    });
+
+    /* =====================================================================
+       8. SCROLL REVEAL (IntersectionObserver)
+       ===================================================================== */
+    function observeReveals() {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+
+      document.querySelectorAll('.reveal').forEach((sec) => observer.observe(sec));
+    }
+
+    // Initialize everything on DOM ready
+    window.addEventListener('DOMContentLoaded', () => {
+      initSprockets();
+      initPhotosAndPanel();
+      initSavedTexts();
+    });
+  </script>
+</body>
+</html>
